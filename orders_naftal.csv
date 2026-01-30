@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>نفطال - طلب العجلات</title>
+<style>
+  body { font-family: Arial; background-color: #FFD700; color: #003399; text-align: center; }
+  #container { max-width: 500px; margin: 50px auto; background: #fff8dc; padding: 20px; border-radius: 10px; box-shadow: 0 0 10px #0003; }
+  h1 { color: #003399; }
+  select, input { width: 80%; padding: 10px; margin: 10px 0; }
+  button { padding: 10px 20px; margin: 10px; cursor: pointer; }
+</style>
+</head>
+<body>
+<div id="container">
+<h1>NAFTAL - نفطال</h1>
+<div id="step1">
+  <label>اختر العجلة:</label><br>
+  <select id="tyre">
+    <option value="">-- اختر --</option>
+    <option value="145/70 R13">145/70 R13 - 5400 + 1600</option>
+    <option value="155/65 R13">155/65 R13 - 5300 + 1600</option>
+    <option value="155/70 R13">155/70 R13 - 6000 + 1600</option>
+    <!-- يمكنك إضافة باقي العجلات هنا -->
+  </select><br>
+  <label>الكمية (1-6):</label><br>
+  <input type="number" id="quantity" min="1" max="6" value="1"><br>
+  <button onclick="nextStep1()">التالي</button>
+</div>
+
+<div id="step2" style="display:none;">
+  <label>طريقة استلام العجلات:</label><br>
+  <select id="delivery">
+    <option value="">-- اختر --</option>
+    <option value="branch">في الفرع</option>
+    <option value="delivery">مكتب التوصيل</option>
+  </select><br>
+  <button onclick="nextStep2()">التالي</button>
+</div>
+
+<div id="step3" style="display:none;">
+  <div id="branchForm" style="display:none;">
+    <h3>معلوماتك:</h3>
+    <input type="text" id="name" placeholder="الاسم"><br>
+    <input type="text" id="phone" placeholder="الهاتف"><br>
+    <button onclick="submitBranch()">إرسال الطلب</button>
+  </div>
+  <div id="deliveryForm" style="display:none;">
+    <label>اختر الولاية:</label><br>
+    <select id="state">
+      <option value="">-- اختر --</option>
+      <option value="الجزائر">الجزائر - مجاني</option>
+      <option value="البليدة">البليدة - 750</option>
+      <option value="تيبازة">تيبازة - 800</option>
+      <option value="البويرة">البويرة - 850</option>
+      <option value="تيارت">تيارت - 900</option>
+      <option value="عين الدفلى">عين الدفلى - 950</option>
+      <option value="مستغانم">مستغانم - 1000</option>
+      <option value="معسكر">معسكر - 1050</option>
+      <option value="سطيف">سطيف - 1100</option>
+      <option value="قسنطينة">قسنطينة - 1200</option>
+      <option value="عنابة">عنابة - 1300</option>
+      <option value="تبسة">تبسة - 1350</option>
+      <option value="باتنة">باتنة - 1400</option>
+      <option value="جيجل">جيجل - 1450</option>
+    </select><br>
+    <h3>معلوماتك:</h3>
+    <input type="text" id="d_name" placeholder="الاسم"><br>
+    <input type="text" id="d_phone" placeholder="الهاتف"><br>
+    <button onclick="submitDelivery()">إرسال الطلب</button>
+  </div>
+</div>
+
+<script>
+let orders = []; // لتخزين الطلبات مؤقتًا
+
+function nextStep1(){
+  const tyre = document.getElementById('tyre').value;
+  const qty = parseInt(document.getElementById('quantity').value);
+  if(!tyre || qty<1 || qty>6){ alert("اختر العجلة وادخل كمية من 1 إلى 6"); return; }
+  document.getElementById('step1').style.display='none';
+  document.getElementById('step2').style.display='block';
+}
+
+function nextStep2(){
+  const delivery = document.getElementById('delivery').value;
+  if(!delivery){ alert("اختر طريقة الاستلام"); return; }
+  document.getElementById('step2').style.display='none';
+  document.getElementById('step3').style.display='block';
+  if(delivery==='branch'){
+    document.getElementById('branchForm').style.display='block';
+  }else{
+    document.getElementById('deliveryForm').style.display='block';
+  }
+}
+
+// حفظ الطلبات وحماية التكرار
+function checkDuplicate(phone, tyre, type, state=''){
+  return orders.some(o => o.phone===phone && o.tyre===tyre && o.type===type && o.state===state);
+}
+
+function submitBranch(){
+  const name = document.getElementById('name').value;
+  const phone = document.getElementById('phone').value;
+  const tyre = document.getElementById('tyre').value;
+  const qty = parseInt(document.getElementById('quantity').value);
+  if(!name || !phone){ alert("اكمل جميع المعلومات"); return; }
+  if(checkDuplicate(phone, tyre, 'branch')){
+    alert("الطلب مسموح مرة واحدة فقط لكل زبون ✅");
+    location.reload();
+    return;
+  }
+  orders.push({name, phone, tyre, qty, type:'branch'});
+  const total = qty * (parseInt(tyre.split('-')[1].trim())); // السعر الأساسي بدون +1600
+  alert(`المبلغ الكلي: ${total} DA\nيرجى التوجه إلى فرع نفطال الجزائر العاصمة مع ضرورة احضار البطاقة الرمادية ✅`);
+  location.reload();
+}
+
+function submitDelivery(){
+  const name = document.getElementById('d_name').value;
+  const phone = document.getElementById('d_phone').value;
+  const tyre = document.getElementById('tyre').value;
+  const qty = parseInt(document.getElementById('quantity').value);
+  const state = document.getElementById('state').value;
+  if(!name || !phone || !state){ alert("اكمل جميع المعلومات"); return; }
+  if(checkDuplicate(phone, tyre, 'delivery', state)){
+    alert("الطلب مسموح مرة واحدة فقط لكل زبون ✅");
+    location.reload();
+    return;
+  }
+  let deliveryPrice = parseInt(state.split('-')[1].trim()) || 0;
+  const total = qty * (parseInt(tyre.split('-')[1].trim())) + deliveryPrice;
+  orders.push({name, phone, tyre, qty, type:'delivery', state, total});
+  alert(`المبلغ الكلي: ${total} DA\nيرجى ارسال وصل الاثبات لتأكيد الطلبية ✅\nسوف يتم الاتصال لتأكيد الطلبية بعد التحقق من المبلغ المرسل`);
+  location.reload();
+}
+
+// هنا يمكنك إضافة كود لحفظ orders في ملف CSV إذا استعملت تطبيق يدعم كتابة الملفات
+</script>
+</body>
+</html>
